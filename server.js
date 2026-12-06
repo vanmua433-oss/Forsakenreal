@@ -3,14 +3,16 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 const { WebSocketServer } = require('ws');
 const PORT = process.env.PORT || 3000;
-const PAGE = path.join(__dirname, 'public', 'index.html');
+// tự tìm index.html: ưu tiên public/index.html, nếu bị để ngoài thư mục thì dùng ở cùng cấp với server.js
+const CAND = [path.join(__dirname, 'public', 'index.html'), path.join(__dirname, 'index.html')];
+const PAGE = CAND.find(p => fs.existsSync(p)) || CAND[0];
 
 const server = http.createServer((req, res) => {
   const url = req.url.split('?')[0];
   if (url === '/healthz') { res.writeHead(200); return res.end('ok'); }
   if (url === '/' || url === '/index.html') {
     fs.readFile(PAGE, (err, data) => {
-      if (err) { res.writeHead(500); return res.end('Thiếu public/index.html'); }
+      if (err) { res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Thiếu file index.html. Hãy đặt nó trong thư mục public (public/index.html) rồi deploy lại.'); }
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
       res.end(data);
     });
