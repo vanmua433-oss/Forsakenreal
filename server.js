@@ -1,0 +1,76 @@
+// Máy chủ chuyển tiếp cho Bỏ Rơi Online: phát file game và nối người chơi với chủ phòng qua WebSocket.
+// Trận đấu vẫn do máy của chủ phòng tính; máy chủ chỉ chuyển gói tin.
+const http = require('http'), fs = require('fs'), path = require('path');
+const { WebSocketServer } = require('ws');
+const PORT = process.env.PORT || 3000;
+// tự tìm index.html: ưu tiên public/index.html, nếu bị để ngoài thư mục thì dùng ở cùng cấp với server.js
+const CAND = [path.join(__dirname, 'public', 'index.html'), path.join(__dirname, 'index.html')];
+const PAGE = CAND.find(p => fs.existsSync(p)) || CAND[0];
+
+const server = http.createServer((req, res) => {
+  const url = req.url.split('?')[0];
+  if (url === '/healthz') { res.writeHead(200); return res.end('ok'); }
+  if (url === '/' || url === '/index.html') {
+    fs.readFile(PAGE, (err, data) => {
+      if (err) { res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Thiếu file index.html. Hãy đặt nó trong thư mục public (public/index.html) rồi deploy lại.'); }
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+      res.end(data);
+    });
+    return;
+  }
+  res.writeHead(404); res.end('Not found');
+});
+
+const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 1 << 20 });
+const peers = new Map();   // id -> ws
+const links = new Map();   // cid -> { a: ws, b: ws }
+const rid = () => Math.random().toString(36).slice(2, 10);
+const put = (ws, m) => { if (ws.readyState === 1) ws.send(JSON.stringify(m)); };
+
+function dropLinks(ws) {
+  for (const [cid, l] of links) {
+    if (l.a === ws || l.b === ws) {
+      links.delete(cid);
+      put(l.a === ws ? l.b : l.a, { k: 'x', cid });
+    }
+  }
+}
+
+wss.on('connection', ws => {
+  ws.alive = true; ws.id = null; ws.msgs = 0; ws.t0 = Date.now();
+  ws.on('pong', () => { ws.alive = true; });
+  ws.on('message', raw => {
+    // giới hạn tốc độ để chống spam
+    const now = Date.now();
+    if (now - ws.t0 > 1000) { ws.t0 = now; ws.msgs = 0; }
+    if (++ws.msgs > 200) return ws.close();
+    let m; try { m = JSON.parse(raw); } catch (e) { return; }
+    if (!m || typeof m !== 'object') return;
+    if (m.k === 'ping') { put(ws, { k: 'pong', n: m.n }); return; }
+    if (m.k === 'reg') {                       // đăng ký một id (chủ phòng) hoặc nhận id ngẫu nhiên
+      if (ws.id) return;
+      let id = typeof m.id === 'string' && /^[\w-]{3,40}$/.test(m.id) ? m.id : 'g' + rid();
+      if (peers.has(id)) return put(ws, { k: 'err', type: 'unavailable-id' });
+      ws.id = id; peers.set(id, ws); put(ws, { k: 'open', id });
+    } else if (m.k === 'c') {                  // nối tới chủ phòng
+      const to = peers.get(m.to), cid = String(m.cid || '').slice(0, 20);
+      if (!to || to === ws || !cid || links.has(cid)) return put(ws, { k: 'err', type: 'peer-unavailable', cid });
+      links.set(cid, { a: ws, b: to });
+      put(to, { k: 'c', cid }); put(ws, { k: 'o', cid });
+    } else if (m.k === 'd' || m.k === 'x') {
+      const l = links.get(m.cid); if (!l) return;
+      const other = l.a === ws ? l.b : l.b === ws ? l.a : null; if (!other) return;
+      if (m.k === 'x') links.delete(m.cid);
+      put(other, m.k === 'd' ? { k: 'd', cid: m.cid, d: m.d } : { k: 'x', cid: m.cid });
+    }
+  });
+  ws.on('close', () => { dropLinks(ws); if (ws.id && peers.get(ws.id) === ws) peers.delete(ws.id); });
+  ws.on('error', () => {});
+});
+
+// ngắt kết nối đã chết, đồng thời giữ kết nối sống qua proxy của Render
+setInterval(() => {
+  for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; try { ws.ping(); } catch (e) {} }
+}, 25000);
+
+server.listen(PORT, () => console.log('Bỏ Rơi Online chạy ở cổng ' + PORT));
