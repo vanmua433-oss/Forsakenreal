@@ -24,6 +24,21 @@ const server = http.createServer((req, res) => {
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 1 << 20 });
 const peers = new Map();   // id -> ws
 const links = new Map();   // cid -> { a: ws, b: ws }
+// danh sách phòng công khai: chủ phòng báo thông tin, người ở sảnh đăng ký xem
+const watchers = new Set();
+let rlTimer = null;
+function pushRooms() {
+  if (rlTimer) return;
+  rlTimer = setTimeout(() => {
+    rlTimer = null;
+    const list = [];
+    for (const w of peers.values()) if (w.room) list.push(w.room);
+    list.sort((a, b) => b.t - a.t);
+    const m = { k: 'rooms', list: list.slice(0, 30).map(({ t, ...r }) => r) };
+    for (const w of watchers) put(w, m);
+  }, 150);
+}
+const cleanStr = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 const rid = () => Math.random().toString(36).slice(2, 10);
 const put = (ws, m) => { if (ws.readyState === 1) ws.send(JSON.stringify(m)); };
 
@@ -46,6 +61,17 @@ wss.on('connection', ws => {
     if (++ws.msgs > 200) return ws.close();
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
     if (!m || typeof m !== 'object') return;
+    if (m.k === 'watch') { watchers.add(ws); const list = []; for (const w of peers.values()) if (w.room) list.push(w.room); list.sort((a, b) => b.t - a.t); put(ws, { k: 'rooms', list: list.slice(0, 30).map(({ t, ...r }) => r) }); return; }
+    if (m.k === 'room') {
+      if (!ws.id) return;
+      const i = m.info;
+      if (!i || typeof i !== 'object') { if (ws.room) { ws.room = null; pushRooms(); } return; }
+      const code = cleanStr(i.code, 5).toUpperCase();
+      if (!/^[A-Z0-9]{5}$/.test(code) || ws.id !== 'boroi-onl1-' + code) return;
+      const n = Math.max(0, Math.min(6, Math.round(+i.n) || 0));
+      ws.room = { code, name: cleanStr(i.name, 20) || 'Chủ phòng', n, max: 6, st: i.st === 'play' ? 'play' : 'wait', t: ws.room ? ws.room.t : Date.now() };
+      pushRooms(); return;
+    }
     if (m.k === 'ping') { put(ws, { k: 'pong', n: m.n }); return; }
     if (m.k === 'reg') {                       // đăng ký một id (chủ phòng) hoặc nhận id ngẫu nhiên
       if (ws.id) return;
@@ -64,7 +90,7 @@ wss.on('connection', ws => {
       put(other, m.k === 'd' ? { k: 'd', cid: m.cid, d: m.d } : { k: 'x', cid: m.cid });
     }
   });
-  ws.on('close', () => { dropLinks(ws); if (ws.id && peers.get(ws.id) === ws) peers.delete(ws.id); });
+  ws.on('close', () => { watchers.delete(ws); if (ws.room) { ws.room = null; pushRooms(); } dropLinks(ws); if (ws.id && peers.get(ws.id) === ws) peers.delete(ws.id); });
   ws.on('error', () => {});
 });
 
