@@ -38,6 +38,18 @@ function pushRooms() {
     for (const w of watchers) put(w, m);
   }, 150);
 }
+// sảnh online: người chơi đi lại trong một bản đồ chung
+const hub = new Map();   // ws -> {id,name,look,x,y,a}
+let hubTimer = null, hubDirty = false, hubSeq = 0;
+function hubTick() {
+  if (!hub.size) { clearInterval(hubTimer); hubTimer = null; return; }
+  if (!hubDirty) return;
+  hubDirty = false;
+  const l = [...hub.values()].map(h => [h.id, h.name, h.look, Math.round(h.x), Math.round(h.y), Math.round(h.a * 100) / 100]);
+  const s = JSON.stringify({ k: 'hubs', l });
+  for (const w of hub.keys()) if (w.readyState === 1) w.send(s);
+}
+function hubChange() { hubDirty = true; if (!hubTimer) hubTimer = setInterval(hubTick, 125); }
 const cleanStr = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 const rid = () => Math.random().toString(36).slice(2, 10);
 const put = (ws, m) => { if (ws.readyState === 1) ws.send(JSON.stringify(m)); };
@@ -62,6 +74,19 @@ wss.on('connection', ws => {
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
     if (!m || typeof m !== 'object') return;
     if (m.k === 'watch') { watchers.add(ws); const list = []; for (const w of peers.values()) if (w.room) list.push(w.room); list.sort((a, b) => b.t - a.t); put(ws, { k: 'rooms', list: list.slice(0, 30).map(({ t, ...r }) => r) }); return; }
+    if (m.k === 'hub') {
+      const name = cleanStr(m.name, 14) || 'Người chơi', look = Math.max(0, Math.min(5, Math.round(+m.look) || 0));
+      let h = hub.get(ws);
+      if (!h) { if (hub.size >= 60) return; h = { id: ++hubSeq, name, look, x: 750, y: 780, a: -1.57 }; hub.set(ws, h); watchers.add(ws); put(ws, { k: 'hub', you: h.id }); }
+      else { h.name = name; h.look = look; }
+      hubChange(); return;
+    }
+    if (m.k === 'hp') {
+      const h = hub.get(ws); if (!h) return;
+      const x = +m.x, y = +m.y, a = +m.a;
+      if (Number.isFinite(x) && Number.isFinite(y)) { h.x = Math.max(0, Math.min(1500, x)); h.y = Math.max(0, Math.min(950, y)); h.a = Number.isFinite(a) ? Math.max(-7, Math.min(7, a)) : 0; hubChange(); }
+      return;
+    }
     if (m.k === 'room') {
       if (!ws.id) return;
       const i = m.info;
@@ -90,7 +115,7 @@ wss.on('connection', ws => {
       put(other, m.k === 'd' ? { k: 'd', cid: m.cid, d: m.d } : { k: 'x', cid: m.cid });
     }
   });
-  ws.on('close', () => { watchers.delete(ws); if (ws.room) { ws.room = null; pushRooms(); } dropLinks(ws); if (ws.id && peers.get(ws.id) === ws) peers.delete(ws.id); });
+  ws.on('close', () => { watchers.delete(ws); if (hub.delete(ws)) hubChange(); if (ws.room) { ws.room = null; pushRooms(); } dropLinks(ws); if (ws.id && peers.get(ws.id) === ws) peers.delete(ws.id); });
   ws.on('error', () => {});
 });
 
