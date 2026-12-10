@@ -217,7 +217,7 @@ function drawMob(){if(!mobile)return;ctx.save();const c=joy.id>=0?{x:joy.bx,y:jo
     ctx.fillStyle='#ebe6da';ctx.font='800 13px Trebuchet MS,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(b.id==='R'?'Chạy':b.id==='N'?(role===4?(P.ang?'Phóng tia':P.tal?'Hóa thiên thần':'Cần bùa'):role===3?(eq[2]===undefined?'Chưa chọn':P.cd[2]>0?'Hồi '+Math.ceil(P.cd[2])+'s':SK[eq[2]].n):P.arm>0?'Giáp '+Math.ceil(P.arm)+'s':P.mer>0?'Tiền '+Math.ceil(P.mer)+'s':P.rc>0?'Nội tại '+Math.ceil(P.rc)+'s':'Nội tại'):'Giải mã',b.x+b.w/2,b.y+b.h/2)}
   ctx.restore()}
 const maxEq=()=>role===3?3:2;
-const SK=[{n:'Chớp sáng',d:'Choáng hắn 2,6 giây (tầm 340, không bị tường chắn)',cd:15,id:'flash'},{n:'Cú đấm sấm sét',d:'Đấm trúng hắn: hất văng và choáng 4 giây (tầm 120)',cd:22,id:'stun'},{n:'Băng bó',d:'Hồi ngay 30 máu',cd:30,id:'heal'},{n:'Tàng hình',d:'Hắn không thấy bạn trong 6 giây',cd:28,id:'invis'},{n:'Dịch chuyển',d:'Nhảy tới nơi xa kẻ sát nhân nhất',cd:30,id:'tele'},{n:'Cưỡi rồng',d:'Rồng tự bay tới hắn, hất văng và làm hắn choáng 3 giây',cd:35,id:'dragon',g:'dl'},{n:'Rồng phun lửa',d:'Tự khóa killer, lửa chữ V 3s: hắn chậm 75%, bạn chậm 50%',cd:30,id:'fire',g:'dl'},{n:'Kim Cang 金剛掌',d:'Bàn tay vàng giáng xuống 金剛掌: hất văng, choáng 5s',cd:35,id:'vajra',g:'vip'},{n:'Thái Cực 太極釣法',d:'Thái cực & cần trúc 太極釣法: nổ đen trắng, choáng 5s',cd:35,id:'taiji',g:'vip'},{n:'Thủy long trảo',d:'3 cú cào nước lưỡi liềm kéo killer, cú cuối: rồng nước choáng 2,5s',cd:25,id:'wclaw',g:'wt'},{n:'Thủy long phá',d:'Nhảy lên đầu killer, đập cầu nước: hất văng + choáng 4s',cd:30,id:'wbreak',g:'wt'}];
+const SK=[{n:'Chớp sáng',d:'Choáng hắn 2,6 giây (tầm 340, không bị tường chắn)',cd:15,id:'flash'},{n:'Cú đấm sấm sét',d:'Đấm trúng hắn: hất văng và choáng 4 giây (tầm 120)',cd:22,id:'stun'},{n:'Băng bó',d:'Hồi ngay 30 máu',cd:30,id:'heal'},{n:'Tàng hình',d:'Hắn không thấy bạn trong 6 giây',cd:28,id:'invis'},{n:'Dịch chuyển',d:'Nhảy tới nơi xa kẻ sát nhân nhất',cd:30,id:'tele'},{n:'Cưỡi rồng',d:'Rồng tự bay tới hắn, hất văng và làm hắn choáng 3 giây',cd:35,id:'dragon',g:'dl'},{n:'Rồng phun lửa',d:'Tự khóa killer, lửa chữ V 3s: hắn chậm 75%, bạn chậm 50%',cd:30,id:'fire',g:'dl'},{n:'Kim Cang 金剛掌',d:'Bàn tay vàng giáng xuống 金剛掌: hất văng, choáng 5s',cd:35,id:'vajra',g:'vip'},{n:'Thái Cực 太極釣法',d:'Thái cực & cần trúc 太極釣法: nổ đen trắng, choáng 5s',cd:35,id:'taiji',g:'vip'},{n:'Thủy long trảo',d:'3 cú cào nước lưỡi liềm kéo killer, cú cuối: rồng nước choáng 2,5s',cd:25,id:'wclaw',g:'wt'},{n:'Thủy long phá',d:'Đứng im vặn cầu xoáy nước, triệu hồi phân thân lao tới đập killer rồi quay về: hất văng + choáng 4s',cd:30,id:'wbreak',g:'wt'}];
 let eq=[0,2];const sb={};
 function stunK(t){if(K.st==='charge'){say('Hắn miễn nhiễm khống chế khi đang lao tới!',1.5);return false}K.st='stun';K.t=t;K.cd=Math.max(K.cd,3);hqRing(K.x,K.y,'255,230,90',130,.6);skillHitK();return true}
 function tele(){let best=null,bd=-1;for(let n=0;n<40;n++){const p={x:rr(80,WW-80),y:rr(80,WH-80)};if(blk[cell(p)])continue;const dd=dist(p,K);if(dd>bd){bd=dd;best=p}}
@@ -878,17 +878,20 @@ function clawStep(dt){const C=P.wc;C.t+=dt;const k=Math.min(2,Math.floor(C.t/.5)
     if(d<520+K.r&&(da<.8||d<K.r+60)){skillHitK();if(stunK(2.5*M())){K.x+=Math.cos(a)*120;K.y+=Math.sin(a)*120;push(K);hqRing(K.x,K.y,'120,210,255',260,.8);hqB(K.x,K.y,'160,225,255',40,360,.9,5);if(fxLvl===0)shake=.7;snd(60,.8,.3,'sawtooth');say('Rồng nước giáng xuống! Hắn choáng 2,5 giây',2.5)}}else say('Rồng nước trượt!',1.2)}
   if(C.t>=1.5)P.wc=null}
 // ----- Thủy long phá -----
-function startBreak(){if(P.wc||P.wb)return false;if(dist(K,P)>300){say('Hắn ở quá xa, cần lại gần hơn (tầm 300)!',1.4);return false}
-  P.wb={t:0,sx:P.x,sy:P.y,a:Math.atan2(K.y-P.y,K.x-P.x),orb:6};P.wt=1.15;P.inv=Math.max(P.inv,1.2);snd(400,.3,.15,'triangle');say('Thủy long phá!',1.5);return true}
-function breakStep(dt){const B=P.wb;B.t+=dt;const t=B.t;P.a=B.a;
-  if(t<.35){const e=uEase(t/.35);P.x=B.sx+(K.x-B.sx)*e;P.y=B.sy+(K.y-B.sy)*e;P.wz=Math.sin(Math.PI*e)*70}
-  else if(t<.8){P.x=K.x;P.y=K.y;P.wz=70}
-  else{P.x=K.x;P.y=K.y;P.wz=70*Math.max(0,1-(t-.8)/.2)}
-  B.orb=t<.35?6:6+Math.min(1,(t-.35)/.45)*36;
-  if(t>=1){const a=B.a,ix=K.x,iy=K.y;P.wz=0;P.wb=null;skillHitK();killMins(ix,iy,260);
-    if(stunK(4*M())){for(let i=0;i<10;i++){K.x+=Math.cos(a)*32;K.y+=Math.sin(a)*32;push(K)}say('Thủy long phá! Hắn bị sóng nước hất văng và choáng 4 giây',2.5)}
-    P.x=ix-Math.cos(a)*30;P.y=iy-Math.sin(a)*30;push(P);P.wfx={at:clock,x:ix,y:iy};
-    hqRing(ix,iy,'120,210,255',300,.8);hqRing(ix,iy,'255,255,255',200,.6);hqB(ix,iy,'150,220,255',50,400,.9,5);if(fxLvl===0){shake=.8}snd(55,.8,.35,'sawtooth');snd(500,.4,.15,'sine')}}
+function startBreak(){if(P.wc||P.wb)return false;if(dist(K,P)>360){say('Hắn ở quá xa, cần lại gần hơn (tầm 360)!',1.4);return false}
+  P.wb={t:0,a:Math.atan2(K.y-P.y,K.x-P.x),orb:6,cx:P.x,cy:P.y,hit:false,al:0};P.wt=2.3;P.inv=Math.max(P.inv,2.3);snd(400,.3,.15,'triangle');say('Thủy long phá! Đang vặn cầu xoáy nước…',1.8);return true}
+function breakStep(dt){const B=P.wb;B.t+=dt;const t=B.t;P.wz=0;P.a=B.a;
+  if(t<1){B.a=Math.atan2(K.y-P.y,K.x-P.x);B.orb=6+uEase(t)*34;B.cx=P.x;B.cy=P.y;B.al=0}
+  else if(t<1.5){const e=uEase((t-1)/.5);B.tx=K.x-Math.cos(B.a)*34;B.ty=K.y-Math.sin(B.a)*34;B.cx=P.x+(B.tx-P.x)*e;B.cy=P.y+(B.ty-P.y)*e;B.al=Math.min(1,(t-1)/.12)}
+  else if(t<1.75){B.cx=B.tx;B.cy=B.ty;B.al=1;
+    if(!B.hit){B.hit=true;const a=B.a,ix=K.x,iy=K.y;skillHitK();killMins(ix,iy,260);
+      if(stunK(4*M())){for(let i=0;i<10;i++){K.x+=Math.cos(a)*32;K.y+=Math.sin(a)*32;push(K)}say('Phân thân đập cầu xoáy nước! Hắn bị hất văng và choáng 4 giây',2.5)}
+      P.wfx={at:clock,x:ix,y:iy};hqRing(ix,iy,'120,210,255',300,.8);hqRing(ix,iy,'255,255,255',200,.6);hqB(ix,iy,'150,220,255',50,400,.9,5);if(fxLvl===0){shake=.8}snd(55,.8,.35,'sawtooth');snd(500,.4,.15,'sine')}}
+  else if(t<2.25){const e=uEase((t-1.75)/.5);B.cx=B.tx+(P.x-B.tx)*e;B.cy=B.ty+(P.y-B.ty)*e;B.al=1-e;B.orb=Math.max(0,40*(1-e))}
+  else P.wb=null}
+function drawWOrb(x,y,r,t){if(r<1)return;ctx.save();if(fxLvl===0){const g=ctx.createRadialGradient(x,y,2,x,y,r*1.7);g.addColorStop(0,'rgba(220,245,255,.95)');g.addColorStop(.5,'rgba(90,190,255,.7)');g.addColorStop(1,'rgba(40,140,230,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*1.7,0,7);ctx.fill()}
+  ctx.fillStyle='rgba(110,200,255,.92)';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.lineCap='round';
+  for(let i=0;i<3;i++){const a0=t*11+i*2.09;ctx.strokeStyle='rgba(255,255,255,'+(.85-i*.2)+')';ctx.lineWidth=3-i*.6;ctx.beginPath();ctx.arc(x,y,r*(.82-i*.2),a0,a0+1.6);ctx.stroke()}ctx.restore()}
 // ----- vẽ nước -----
 function drawWDragon(x,y,a,q,al){const L=620*q,n=26;ctx.save();ctx.globalAlpha=al;ctx.lineCap='round';ctx.lineJoin='round';
   const pts=[];for(let i=0;i<=n;i++){const u=i/n,f=u*L,w=Math.sin(u*7+clock*12)*34*(1-u*.35);pts.push([x+Math.cos(a)*f-Math.sin(a)*w,y+Math.sin(a)*f+Math.cos(a)*w])}
@@ -907,9 +910,9 @@ function drawWater(){
       ctx.restore()}
     if(t>=1.0){const q=Math.min(1,(t-1.0)/.25),al2=t>1.25?Math.max(0,1-(t-1.25)/.25):1;drawWDragon(P.x,P.y,a,q,al2)}}
   const B=P.wb;
-  if(B){const ox=P.x+Math.cos(B.a)*16,oy=P.y-P.wz+Math.sin(B.a)*16-8;ctx.save();
-    if(fxLvl===0){const g=ctx.createRadialGradient(ox,oy,2,ox,oy,B.orb*1.6);g.addColorStop(0,'rgba(220,245,255,.95)');g.addColorStop(.5,'rgba(90,190,255,.75)');g.addColorStop(1,'rgba(40,140,230,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(ox,oy,B.orb*1.6,0,7);ctx.fill()}
-    ctx.fillStyle='rgba(110,200,255,.9)';ctx.beginPath();ctx.arc(ox,oy,B.orb,0,7);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(ox,oy,B.orb*.7,.5,2.5);ctx.stroke();ctx.restore()}
+  if(B){const tt=performance.now()/1000;
+    if(B.t<1)drawWOrb(P.x+Math.cos(B.a)*20,P.y-8+Math.sin(B.a)*20,B.orb,tt);
+    else if(B.al>0){ctx.save();ctx.globalAlpha=.8*B.al;drawChar(B.cx,B.cy,B.a,'#9fdcff',0,false);ctx.restore();if(B.orb>0)drawWOrb(B.cx+Math.cos(B.a)*22,B.cy-8+Math.sin(B.a)*22,Math.min(40,B.orb||40),tt)}}
   const F=P.wfx;
   if(F){const p=(clock-F.at)/.6;if(p>1||p<0)P.wfx=null;else{ctx.save();ctx.strokeStyle='rgba(120,210,255,'+(1-p)+')';ctx.lineWidth=16*(1-p)+3;ctx.beginPath();ctx.arc(F.x,F.y,300*p,0,7);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,'+(.8*(1-p))+')';ctx.lineWidth=6*(1-p)+2;ctx.beginPath();ctx.arc(F.x,F.y,200*p,0,7);ctx.stroke();ctx.restore()}}}
 const LOBBY=30;
@@ -1309,7 +1312,7 @@ const SS={flash:{n:'Chớp sáng',cd:15,d:'Choáng hắn 2,6 giây (tầm 340, c
  vajra:{n:'Kim Cang 金剛掌',cd:35,d:'Bàn tay vàng giáng xuống vòng đã khóa: hất văng, choáng 5 giây'},
  taiji:{n:'Thái Cực 太極釣法',cd:35,d:'Nổ đen trắng vòng đã khóa: hất văng, choáng 5 giây'},
  wclaw:{n:'Thủy long trảo',cd:25,d:'3 cú cào nước kéo hắn, cú cuối rồng nước choáng 2,5 giây'},
- wbreak:{n:'Thủy long phá',cd:30,d:'Nhảy lên đầu hắn đập cầu nước: hất văng, choáng 4 giây (tầm 300)'}};
+ wbreak:{n:'Thủy long phá',cd:30,d:'Đứng im vặn cầu xoáy nước, phân thân lao tới đập hắn rồi quay về: hất văng, choáng 4 giây (tầm 360)'}};
 const KT=[
  {n:'Kẻ cầm dao',atk:'Chém',q:['Lao tới',8],e:['Xung phong',22],d:'Lao tới: tụ lực rồi phóng thẳng, 34 sát thương. Xung phong: chạy rất nhanh 4 giây.'},
  {n:'Đạo sĩ quỷ',atk:'Đánh',q:['Ném bùa',3],e:['Dịch chuyển',30],d:'Ném bùa: đạn bay xa, 15 sát thương. Dịch chuyển: niệm 1,2 giây rồi tới gần một người ngẫu nhiên.'},
@@ -1445,7 +1448,7 @@ function showPing(){const e=document.getElementById('onping');if(e){const o=ping
 let lob=null,rooms=[],watching=false;
 function startWatch(){if(lob&&lob.readyState<=1)return;let w;try{w=lob=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws')}catch(e){return}
   w.onopen=()=>{w.send(JSON.stringify({k:'watch'}));hubIdent()};
-  w.onmessage=ev=>{try{const m=JSON.parse(ev.data);if(m.k==='rooms'&&Array.isArray(m.list)){rooms=m.list;renderRooms()}else if(m.k==='hub')HB.you=m.you;else if(m.k==='hubs'&&Array.isArray(m.l))hubRecv(m.l)}catch(e){}};
+  w.onmessage=ev=>{try{const m=JSON.parse(ev.data);if(m.k==='rooms'&&Array.isArray(m.list)){rooms=m.list;renderRooms()}else if(m.k==='chat')addChat(String(m.n||'').slice(0,14),String(m.t||'').slice(0,120));else if(m.k==='hub')HB.you=m.you;else if(m.k==='hubs'&&Array.isArray(m.l))hubRecv(m.l)}catch(e){}};
   w.onclose=()=>{if(lob===w){lob=null;if(watching)setTimeout(()=>{if(watching&&phase==='menu')startWatch()},3000)}}}
 function stopWatch(){watching=false;const w=lob;lob=null;rooms=[];try{w&&w.close()}catch(e){}}
 function renderRooms(){const el=document.getElementById('onrooms');if(!el)return;
@@ -1460,6 +1463,7 @@ function clientMsg(d){if(!d||typeof d!=='object')return;
   if(d.t==='pn'){const r=performance.now()-d.n;pingMs=pingMs==null?r:pingMs*.7+r*.3;showPing();return}
   if(d.t==='no')return fail(d.why);
   if(d.t==='room'){myId=d.you;room=d.list;busy=false;if(!ticker)startTicker();if(phase==='menu'||phase==='room'){phase='room';showRoom()}else if(d.back){phase='room';V=null;P.puz=null;showRoom()}return}
+  if(d.t==='chat'){addChat(String(d.n||'').slice(0,14),String(d.x||'').slice(0,120));return}
   if(d.t==='rpos'&&RM&&Array.isArray(d.l)){for(const t of d.l){if(Array.isArray(t)&&t[0]!==myId)setO(t[0],num(t[1],0,RMW),num(t[2],0,RMH),num(t[3],-7,7))}return}
   if(d.t==='start')return viewStart(d);
   if(d.t==='snap'&&V)return viewSnap(d);
@@ -1472,7 +1476,7 @@ function hostAccept(cn){let id=null;
       if(why){cn.send({t:'no',why});setTimeout(()=>cn.close(),500);return}
       id=nextId++;conns.set(id,{cn,seen:performance.now(),drop});const pr=profile(id,d.p);if(pr.role==='k'&&room.some(p=>p.role==='k'))pr.role='s';room.push(pr);broadcastRoom();return}
     const c=conns.get(id);if(!c)return;c.seen=performance.now();
-    if(d.t==='pg')cn.send({t:'pn',n:d.n});else if(d.t==='prof'&&phase==='room')hostProfile(id,d.p);else if(d.t==='rp')hostRp(id,d);else if(d.t==='in')hostInput(id,d);else if(d.t==='adm')hostAdm(id,d);else if(d.t==='act')hostAct(id,d.k,d.a);else if(d.t==='solve')hostSolve(id,d.g)});
+    if(d.t==='pg')cn.send({t:'pn',n:d.n});else if(d.t==='prof'&&phase==='room')hostProfile(id,d.p);else if(d.t==='rp')hostRp(id,d);else if(d.t==='chat')hostChat(id,d.x);else if(d.t==='in')hostInput(id,d);else if(d.t==='adm')hostAdm(id,d);else if(d.t==='act')hostAct(id,d.k,d.a);else if(d.t==='solve')hostSolve(id,d.g)});
   cn.on('close',drop);cn.on('error',e=>console.warn('Lỗi kết nối:',e&&e.type))}
 function hostProfile(id,p){const i=room.findIndex(r=>r.id===id);if(i<0)return;const pr=profile(id,p);if(pr.role==='k'&&room.some(r=>r.role==='k'&&r.id!==id))pr.role='s';room[i]=pr;broadcastRoom()}
 function broadcastRoom(back){for(const[id,c]of conns)if(c.cn.open)tx(c.cn,{t:'room',you:id,list:room,back:!!back});publishRoom();showRoom()}
@@ -1519,7 +1523,7 @@ function survAct(p,key){const i=key==='s0'?0:key==='s1'?1:-1;if(i<0||p.cd[i]>0||
   else if(s==='fire'){p.fire={t:3};sfx(p.x,p.y,110,.6,.25,'sawtooth');ev(p.id,'Rồng phun lửa! Cột lửa chữ V 3 giây',2)}
   else if(s==='vajra'||s==='taiji'){const ty=s==='taiji'?1:0;p.ult={type:ty,t:0,x:k.x,y:k.y,lock:false,boom:false};p.inp.puz=-1;sfx(p.x,p.y,ty?220:160,.6,.2,'sine');toAll({t:'ev',say:p.name+(ty?' niệm Thái Cực Điếu Pháp!':' tung Kim Cang Chưởng!'),s:2.5})}
   else if(s==='wclaw'){p.wc={t:0,k:-1,a:p.a,hit:false,dr:false};p.inp.puz=-1;p.prot=1.6;sfx(p.x,p.y,500,.3,.15,'triangle');ev(p.id,'Thủy long trảo!',1.5)}
-  else if(s==='wbreak'){if(d>300)return ev(p.id,'Hắn ở quá xa, cần lại gần hơn (tầm 300)!',1.4);p.wb={t:0,sx:p.x,sy:p.y,a:Math.atan2(k.y-p.y,k.x-p.x),z:0};p.inp.puz=-1;p.prot=1.2;sfx(p.x,p.y,400,.3,.15,'triangle');ev(p.id,'Thủy long phá!',1.5)}
+  else if(s==='wbreak'){if(d>360)return ev(p.id,'Hắn ở quá xa, cần lại gần hơn (tầm 360)!',1.4);p.wb={t:0,a:Math.atan2(k.y-p.y,k.x-p.x),z:0,cx:p.x,cy:p.y,hit:false};p.inp.puz=-1;p.prot=2.4;sfx(p.x,p.y,400,.3,.15,'triangle');ev(p.id,'Thủy long phá!',1.5)}
   p.cd[i]=SS[s].cd}
 // ----- thực thi kỹ năng nhiều giai đoạn (chạy ở chủ phòng) -----
 const UL=[{lock:1.2,boom:1.7,R:330,kb:260},{lock:1.4,boom:1.9,R:300,kb:340}];
@@ -1550,11 +1554,14 @@ function skillStep(s,dt){const k=G.k;
     if(C.t>=1.5)s.wc=null;
     return}
   if(s.wb){const B=s.wb;B.t+=dt;const t=B.t;s.a=B.a;
-    if(t<.35){const e=easeO(t/.35);s.x=B.sx+(k.x-B.sx)*e;s.y=B.sy+(k.y-B.sy)*e;B.z=Math.sin(Math.PI*e)*70}
-    else if(t<.8){s.x=k.x;s.y=k.y;B.z=70}else{s.x=k.x;s.y=k.y;B.z=70*Math.max(0,1-(t-.8)/.2)}
-    if(t>=1){const a=B.a,ix=k.x,iy=k.y;s.wb=null;
-      if(stunKiller(4)){for(let n=0;n<10;n++){k.x+=Math.cos(a)*32;k.y+=Math.sin(a)*32;push(k);bound(k)}ev(s.id,'Thủy long phá! Hắn choáng 4 giây',2.5);ev(k.id,'Bạn bị sóng nước hất văng và choáng!',2)}else ev(s.id,'Hắn đang miễn nhiễm choáng!');
-      s.x=ix-Math.cos(a)*30;s.y=iy-Math.sin(a)*30;push(s);bound(s);ring(ix,iy,'120,210,255',300);ring(ix,iy,'255,255,255',200);sfx(ix,iy,55,.8,.35,'sawtooth');toAll({t:'ev',shk:.8})}}}
+    if(t<1){B.a=Math.atan2(k.y-s.y,k.x-s.x);B.cx=s.x;B.cy=s.y}
+    else if(t<1.5){const e=easeO((t-1)/.5);B.tx=k.x-Math.cos(B.a)*34;B.ty=k.y-Math.sin(B.a)*34;B.cx=s.x+(B.tx-s.x)*e;B.cy=s.y+(B.ty-s.y)*e}
+    else if(t<1.75){B.cx=B.tx;B.cy=B.ty;
+      if(!B.hit){B.hit=true;const a=B.a,ix=k.x,iy=k.y;
+        if(stunKiller(4)){for(let n=0;n<10;n++){k.x+=Math.cos(a)*32;k.y+=Math.sin(a)*32;push(k);bound(k)}ev(s.id,'Phân thân đập trúng! Hắn choáng 4 giây',2.5);ev(k.id,'Bạn bị cầu xoáy nước hất văng và choáng!',2)}else ev(s.id,'Hắn đang miễn nhiễm choáng!');
+        ring(ix,iy,'120,210,255',300);ring(ix,iy,'255,255,255',200);sfx(ix,iy,55,.8,.35,'sawtooth');toAll({t:'ev',shk:.8})}}
+    else if(t<2.25){const e=easeO((t-1.75)/.5);B.cx=B.tx+(s.x-B.tx)*e;B.cy=B.ty+(s.y-B.ty)*e}
+    else s.wb=null}}
 function fireStep(s,dt){const F=s.fire,k=G.k;F.t-=dt;if(F.t<=0){s.fire=null;return}
   const L=380,H=.42,dx=k.x-s.x,dy=k.y-s.y,d=Math.hypot(dx,dy);if(d<900)s.a=Math.atan2(dy,dx);
   let da=Math.abs(Math.atan2(dy,dx)-s.a);if(da>Math.PI)da=2*Math.PI-da;
@@ -1631,7 +1638,7 @@ function finish(win,why){if(G.over)return;G.over=true;sendSnaps();phase='end';
 function backToRoom(){if(!isHost)return;G=null;V=null;phase='room';P.puz=null;for(const p of room)if(p.role==='k')p.role='s';
   const mine=room.find(p=>p.id===0);mine.role=me.role;broadcastRoom(true)}
 const R=v=>Math.round(v*10)/10;
-const fxOf=p=>p.dr?{k:'dr'}:p.ult?{k:'ult',ty:p.ult.type,t:R(p.ult.t),x:Math.round(p.ult.x),y:Math.round(p.ult.y),lk:p.ult.lock?1:0}:p.wc?{k:'wc',t:R(p.wc.t),a:R(p.wc.a)}:p.wb?{k:'wb',t:R(p.wb.t),z:Math.round(p.wb.z||0)}:p.fire?{k:'fire'}:undefined;
+const fxOf=p=>p.dr?{k:'dr'}:p.ult?{k:'ult',ty:p.ult.type,t:R(p.ult.t),x:Math.round(p.ult.x),y:Math.round(p.ult.y),lk:p.ult.lock?1:0}:p.wc?{k:'wc',t:R(p.wc.t),a:R(p.wc.a)}:p.wb?{k:'wb',t:R(p.wb.t),z:0,a:R(p.wb.a),cx:Math.round(p.wb.cx||p.x),cy:Math.round(p.wb.cy||p.y)}:p.fire?{k:'fire'}:undefined;
 function sendSnaps(){const k=G.k,noise=G.pl.filter(p=>!p.k&&!p.dead&&p.inp.puz>=0&&G.gens[p.inp.puz]&&!G.gens[p.inp.puz].done&&dist(p,G.gens[p.inp.puz])<70&&dist(k,G.gens[p.inp.puz])<HEAR).map(p=>p.inp.puz);
   for(const to of G.pl){if(to.gone)continue;
     const pl=G.pl.map(p=>{const self=p===to;
@@ -1765,7 +1772,9 @@ function skillFx(f,x,y0,y,a){const lite=fxLvl>0;
     ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,L,-.42,.42);ctx.closePath();ctx.fill();ctx.restore()}
   else if(f.k==='wc'){const kk=Math.min(2,Math.floor(f.t/.5)),ph=(f.t%.5)/.5;ctx.save();ctx.translate(x,y0);ctx.rotate(f.a);ctx.strokeStyle='rgba(150,220,255,'+(1-ph*.6)+')';ctx.lineWidth=10;ctx.lineCap='round';ctx.beginPath();ctx.arc(30,0,110+kk*20,-.9,.9);ctx.stroke();ctx.restore();
     if(kk===2&&f.t>=1.25)drawWDragon(x,y0,f.a,Math.min(1,(f.t-1.25)/.15),Math.max(0,1-(f.t-1.25)/.3))}
-  else if(f.k==='wb'){const r=f.t<.35?6:6+Math.min(1,(f.t-.35)/.45)*36;let g='rgba(110,200,255,.85)';if(!lite){g=ctx.createRadialGradient(x,y-60,2,x,y-60,r);g.addColorStop(0,'rgba(235,250,255,.95)');g.addColorStop(1,'rgba(60,160,235,.7)')}ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y-60,r,0,7);ctx.fill()}
+  else if(f.k==='wb'){const tt=performance.now()/1000,fa=f.a||0;
+    if(f.t<1)drawWOrb(x+Math.cos(fa)*20,y0-8+Math.sin(fa)*20,6+uEase(f.t)*34,tt);
+    else{const al=f.t<1.5?Math.min(1,(f.t-1)/.12):f.t<1.75?1:Math.max(0,1-(f.t-1.75)/.5);if(al>0){ctx.save();ctx.globalAlpha=.8*al;drawChar(f.cx,f.cy,fa,'#9fdcff',0,false);ctx.restore();if(f.t<2.0)drawWOrb(f.cx+Math.cos(fa)*22,f.cy-8+Math.sin(fa)*22,40*(f.t<1.75?1:Math.max(0,1-(f.t-1.75)/.25)),tt)}}}
   else if(f.k==='ult'){const gold=f.ty===0,R=[330,300][f.ty],B=[1.7,1.9][f.ty],pr=Math.min(1,f.t/B),c=gold?'253,224,71':'255,255,255',w=gold?'金剛掌':'太極釣法';
     ctx.save();ctx.lineWidth=f.lk?6:3;ctx.strokeStyle='rgba('+c+','+(.55+.4*Math.sin(f.t*14))+')';ctx.setLineDash(f.lk?[]:[14,10]);ctx.beginPath();ctx.arc(f.x,f.y,R,0,7);ctx.stroke();ctx.setLineDash([]);
     ctx.fillStyle=gold?'rgba(253,224,71,'+.14*pr+')':'rgba(20,20,20,'+.3*pr+')';ctx.fill();
@@ -1782,7 +1791,7 @@ function render(){const my=V.my,k=V.k,Z=camZ;ctx.setTransform(DPR,0,0,DPR,0,0);c
     if(K.st==='windup'){ctx.strokeStyle='rgba(214,55,44,.8)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(K.x,K.y);ctx.lineTo(K.x+Math.cos(K.a)*270,K.y+Math.sin(K.a)*270);ctx.stroke()}}
   for(const p of V.pl){if(p.k||p.hide||p.gone)continue;const mine=p===my,x=mine&&!p.dead?P.x:p.x,y0=mine&&!p.dead?P.y:p.y,fa=mine&&!p.dead?P.a:p.a,f=p.fx;let y=y0;
     if(f&&f.k==='dr'){ctx.save();drawDragon2(x,y,fa);ctx.restore()}
-    if(f&&f.k==='wb'){y=y0-f.z;ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y0+4,14,8,0,0,7);ctx.fill()}
+    
     ctx.globalAlpha=(p.inv||(mine&&p.gh))?(mine?.45:.25):1;drawChar(x,y,fa,COLS[p.look],p.look,p.dead);ctx.globalAlpha=1;if(f)skillFx(f,x,y0,y,fa);
     if(p.psn){ctx.fillStyle='rgba(120,255,80,.3)';ctx.beginPath();ctx.arc(x,y,18,0,7);ctx.fill()}if(p.stun){ctx.strokeStyle='#ffe34a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y-34,7,0,7);ctx.stroke()}
     ctx.textBaseline='bottom';text(p.name+(mine?' (bạn)':'')+(p.work&&!p.dead?' (đang sửa)':''),x,y-18,mine?'#ffe9a0':'#ebe6da','700 12px Trebuchet MS,sans-serif')}
@@ -1896,6 +1905,31 @@ document.addEventListener('pointerdown',e=>{if(state!=='online'||(phase!=='menu'
   if(e.pointerType!=='mouse'&&stick.id<0&&p.x<VW*.6)Object.assign(stick,{id:e.pointerId,x:p.x,y:p.y,dx:0,dy:0})});
 document.addEventListener('pointermove',e=>{if(state!=='online'||(phase!=='menu'&&phase!=='room')||e.pointerId!==stick.id)return;const p=pp(e);let dx=(p.x-stick.x)/58,dy=(p.y-stick.y)/58;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}stick.dx=m<.2?0:dx;stick.dy=m<.2?0:dy});
 
+
+// ===== KHUNG CHAT =====
+const cst=document.createElement('style');cst.textContent=`#chatb{position:absolute;left:8px;bottom:34px;z-index:26;display:none;flex-direction:column;gap:4px;width:min(320px,56vw);pointer-events:none;font:700 13px "Trebuchet MS",sans-serif}
+#clog{max-height:132px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;text-shadow:0 1px 2px #000}#chatb.open #clog{overflow:auto;pointer-events:auto;background:rgba(8,9,12,.7);padding:4px;border-radius:4px}
+#clog div{background:rgba(8,9,12,.55);padding:2px 6px;border-radius:3px;color:#ebe6da;word-break:break-word;transition:opacity 1s}#clog div b{color:#e3a63c}#clog div.old{opacity:0}#chatb.open #clog div.old{opacity:1}
+#crow{display:none;gap:4px;pointer-events:auto}#chatb.open #crow{display:flex}#crow input{flex:1;min-width:0;background:#14171c;color:#ebe6da;border:1px solid #e3a63c;border-radius:3px;padding:7px;font:700 14px "Trebuchet MS",sans-serif;-webkit-user-select:text;user-select:text;touch-action:auto}
+#crow button,#ctog{background:rgba(8,9,12,.7);color:#ebe6da;border:1px solid rgba(227,166,60,.7);border-radius:3px;padding:6px 10px;font:700 13px "Trebuchet MS",sans-serif;cursor:pointer}#ctog{pointer-events:auto;align-self:flex-start;border-radius:14px;opacity:.75}`;document.head.appendChild(cst);
+const chatB=h('div',{id:'chatb'}),clog=h('div',{id:'clog'}),cin=h('input',{type:'text',maxLength:120,placeholder:'Nhắn tin… (Enter để gửi)',autocomplete:'off'}),ctog=h('button',{type:'button',id:'ctog',textContent:'💬'});
+const crow=h('div',{id:'crow'},cin,h('button',{type:'button',textContent:'Gửi',onclick:()=>doSend()}));chatB.append(clog,crow,ctog);document.body.appendChild(chatB);
+for(const ev of ['pointerdown','pointerup','click','touchstart'])chatB.addEventListener(ev,e=>e.stopPropagation());
+function chatOpen(on){chatB.classList.toggle('open',on);if(on){keys={};stick.id=-1;stick.dx=stick.dy=0;clog.scrollTop=clog.scrollHeight;setTimeout(()=>cin.focus(),30)}else{cin.blur()}}
+ctog.onclick=()=>chatOpen(!chatB.classList.contains('open'));
+function addChat(n,x){if(!x)return;const d=h('div',{});d.append(h('b',{textContent:(n||'?')+': '}),document.createTextNode(x));clog.append(d);while(clog.childNodes.length>40)clog.firstChild.remove();clog.scrollTop=clog.scrollHeight;setTimeout(()=>d.classList.add('old'),9000)}
+const cclean=t=>String(t||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,120);
+const lastC={};
+function hostChat(id,x){const r=room.find(p=>p.id===id);x=cclean(x);if(!r||!x)return;const now=performance.now();if(now-(lastC[id]||0)<500)return;lastC[id]=now;
+  for(const p of room){if(p.id===myId)addChat(r.name,x);else{const c=conns.get(p.id);if(c&&c.cn.open)c.cn.send({t:'chat',n:r.name,x})}}}
+function doSend(){const x=cclean(cin.value);cin.value='';if(!x){chatOpen(false);return}
+  if(phase==='menu'){if(lob&&lob.readyState===1)lob.send(JSON.stringify({k:'chat',t:x}))}
+  else if(isHost)hostChat(0,x);else send({t:'chat',x});chatOpen(false)}
+cin.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')doSend();else if(e.key==='Escape')chatOpen(false)});
+cin.addEventListener('keyup',e=>e.stopPropagation());
+addEventListener('keydown',e=>{if(state==='online'&&e.code==='Enter'&&e.target.tagName!=='INPUT'&&!e.repeat&&!menuOpen&&!setEl){e.preventDefault();chatOpen(true)}});
+setInterval(()=>{const on=state==='online'&&!menuOpen&&!setEl;chatB.style.display=on?'flex':'none';chatB.style.bottom=(phase==='play'?(mobile?156:96):34)+'px'},300);
+
 window.ONLINE={enter:()=>{audio();showMenu()},buttons,pingText,frame,debug:()=>({G,V,room,phase,code,HB,RM,rooms})};
 {const q0=new URLSearchParams(location.search).get('room');if(q0){showMenu();joinRoom(q0)}}
 })();
@@ -1910,15 +1944,15 @@ const PAD=[[110,164.81,220,261.63],[87.31,130.81,174.61,220],[130.81,196,261.63,
 function ensure(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)()}catch(e){return false}
   if(AC.state==='suspended')AC.resume().catch(()=>{});
   if(!master){master=AC.createGain();master.gain.value=LV[lv];master.connect(AC.destination);for(const m of['calm','tense','chase']){const g=AC.createGain();g.gain.value=0;g.connect(master);gains[m]=g}loadChase()}return true}
-let chase=null,cs=null,cLoading=false;
+let chase=null,cs=null,cLoading=false,far=0;
 function loadChase(){if(cLoading)return;cLoading=true;fetch('chase.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{chase=buf}).catch(()=>{cLoading=false;setTimeout(()=>{if(!chase)loadChase()},20000)})}
-function chaseOn(on){if(on&&chase&&!cs){const s=AC.createBufferSource();s.buffer=chase;s.loop=true;s.connect(gains.chase);s.start();cs=s}else if(!on&&cs){const s=cs;cs=null;setTimeout(()=>{try{s.stop()}catch(e){}},1500)}}
-function applyGains(){const t=AC.currentTime,ch=mood==='tense'&&!!chase;chaseOn(ch);gains.calm.gain.setTargetAtTime(mood==='calm'?1:0,t,.7);gains.tense.gain.setTargetAtTime(mood==='tense'&&!ch?1:0,t,.7);gains.chase.gain.setTargetAtTime(ch?2.2:0,t,.7)}
+function chaseOn(on){if(on&&chase&&!cs){far=0;const s=AC.createBufferSource();s.buffer=chase;s.loop=true;s.connect(gains.chase);s.start();cs=s}else if(!on&&cs){const s=cs;cs=null;setTimeout(()=>{try{s.stop()}catch(e){}},1500)}}
+function applyGains(){const t=AC.currentTime,ch=mood==='tense'&&!!chase;if(!ch)chaseOn(false);gains.calm.gain.setTargetAtTime(mood==='calm'?1:0,t,.7);gains.tense.gain.setTargetAtTime(mood==='tense'&&!ch?1:0,t,.7);gains.chase.gain.setTargetAtTime(ch?2.2:0,t,.7)}
 function tone(dest,f,t,dur,type,vol,att,lp){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);let out=g;
   if(lp){const q=AC.createBiquadFilter();q.type='lowpass';q.frequency.value=lp;g.connect(q);out=q}
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);out.connect(dest);o.start(t);o.stop(t+dur+.1);return o}
 function thump(dest,t,vol){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(38,t+.16);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(dest);o.start(t);o.stop(t+.3)}
-const prx=d=>Number.isFinite(d)?Math.max(0,Math.min(1,1-(d-150)/850)):0;
+const RNG=433,prx=d=>Number.isFinite(d)&&d<RNG?Math.max(0,Math.min(1,1-d/RNG)):0;
 function info(){let m='calm',bpm=40,pr=0;try{const o=window.ONLINE&&ONLINE.debug();if(state==='play'){m='tense';bpm=78;pr=prx(Math.hypot(K.x-P.x,K.y-P.y))}
   else if(state==='online'&&o&&o.V&&o.phase==='play'){m='tense';bpm=o.V.T<60?108:o.V.T<150?88:72;const V=o.V,my=V.my,k=V.k;if(my&&k){if(my.k){let best=1e9;for(const q of V.pl)if(!q.k&&!q.dead&&!q.gone&&!q.hide)best=Math.min(best,Math.hypot(q.x-my.x,q.y-my.y));pr=prx(best)}else pr=prx(Math.hypot(k.x-P.x,k.y-P.y))}}}catch(e){}return{m,bpm:bpm+Math.round(pr*28),pr}}
 function sched(m,t,bpm){const sp=60/bpm,d=gains[m];
@@ -1928,8 +1962,9 @@ function sched(m,t,bpm){const sp=60/bpm,d=gains[m];
     if(beat%8===4)tone(d,82.4,t,sp*4,'sawtooth',.05,sp,150);
     if(Math.random()<.12){tone(d,880,t+sp*.5,1.1,'sine',.025,.03);tone(d,622.25,t+sp*.5,1.1,'sine',.025,.03)}}
   beat++}
-setInterval(()=>{if(!AC||!master)return;const{m,bpm,pr}=info();master.gain.setTargetAtTime(document.hidden?0:LV[lv]*(m==='tense'?.22+.78*pr:1),AC.currentTime,.35);b.style.display=m==='tense'?'none':'';if(m!==mood){mood=m;nextT=AC.currentTime+.05;beat=0;applyGains()}
-  else if(mood==='tense'&&chase&&!cs)applyGains();
+setInterval(()=>{if(!AC||!master)return;const{m,bpm,pr}=info();if(m!==mood)gains.chase&&(gains.chase._on=0);master.gain.setTargetAtTime(document.hidden?0:LV[lv]*(m==='tense'?(pr>0?.25+.75*pr:0):1),AC.currentTime,.35);b.style.display=m==='tense'?'none':'';if(m!==mood){mood=m;nextT=AC.currentTime+.05;beat=0;applyGains()}
+  else if(mood==='tense'&&chase&&!gains.chase._on){gains.chase._on=1;applyGains()}
+  if(mood==='tense'&&chase){if(pr>0){far=0;chaseOn(true)}else if(cs&&(far+=.15)>2.5)chaseOn(false)}
   if(!LV[lv])return;if(nextT<AC.currentTime)nextT=AC.currentTime+.05;
   while(nextT<AC.currentTime+.4){if(!(mood==='tense'&&chase))sched(mood,nextT,bpm);nextT+=60/bpm}},150);
 for(const ev of['pointerdown','keydown','touchstart'])document.addEventListener(ev,ensure,{capture:true,passive:true});

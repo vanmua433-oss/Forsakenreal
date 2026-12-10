@@ -88,6 +88,14 @@ wss.on('connection', ws => {
       else { h.name = name; h.look = look; }
       hubChange(); return;
     }
+    if (m.k === 'chat') {
+      const hh = hub.get(ws); if (!hh) return;
+      const now2 = Date.now(); if (now2 - (ws.ct || 0) < 600) return; ws.ct = now2;
+      const txt = cleanStr(m.t, 120); if (!txt) return;
+      const out = JSON.stringify({ k: 'chat', n: hh.name, t: txt });
+      for (const w of hub.keys()) if (w.readyState === 1) w.send(out);
+      return;
+    }
     if (m.k === 'hp') {
       const h = hub.get(ws); if (!h) return;
       const x = +m.x, y = +m.y, a = +m.a;
