@@ -1909,12 +1909,18 @@ let master=null,gains={},mood='',nextT=0,beat=0;
 const PAD=[[110,164.81,220,261.63],[87.31,130.81,174.61,220],[130.81,196,261.63,329.63],[98,146.83,196,246.94]],PENT=[440,523.25,587.33,659.25,783.99,880];
 function ensure(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)()}catch(e){return false}
   if(AC.state==='suspended')AC.resume().catch(()=>{});
-  if(!master){master=AC.createGain();master.gain.value=LV[lv];master.connect(AC.destination);for(const m of['calm','tense']){const g=AC.createGain();g.gain.value=0;g.connect(master);gains[m]=g}}return true}
+  if(!master){master=AC.createGain();master.gain.value=LV[lv];master.connect(AC.destination);for(const m of['calm','tense','chase']){const g=AC.createGain();g.gain.value=0;g.connect(master);gains[m]=g}loadChase()}return true}
+let chase=null,cs=null,cLoading=false;
+function loadChase(){if(cLoading)return;cLoading=true;fetch('chase.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{chase=buf}).catch(()=>{cLoading=false;setTimeout(()=>{if(!chase)loadChase()},20000)})}
+function chaseOn(on){if(on&&chase&&!cs){const s=AC.createBufferSource();s.buffer=chase;s.loop=true;s.connect(gains.chase);s.start();cs=s}else if(!on&&cs){const s=cs;cs=null;setTimeout(()=>{try{s.stop()}catch(e){}},1500)}}
+function applyGains(){const t=AC.currentTime,ch=mood==='tense'&&!!chase;chaseOn(ch);gains.calm.gain.setTargetAtTime(mood==='calm'?1:0,t,.7);gains.tense.gain.setTargetAtTime(mood==='tense'&&!ch?1:0,t,.7);gains.chase.gain.setTargetAtTime(ch?2.2:0,t,.7)}
 function tone(dest,f,t,dur,type,vol,att,lp){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);let out=g;
   if(lp){const q=AC.createBiquadFilter();q.type='lowpass';q.frequency.value=lp;g.connect(q);out=q}
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);out.connect(dest);o.start(t);o.stop(t+dur+.1);return o}
 function thump(dest,t,vol){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(38,t+.16);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(dest);o.start(t);o.stop(t+.3)}
-function info(){let m='calm',bpm=40;try{const o=window.ONLINE&&ONLINE.debug();if(state==='play'){m='tense';bpm=78}else if(state==='online'&&o&&o.V&&(o.phase==='play'||o.phase==='end')){m='tense';bpm=o.V.T<60?108:o.V.T<150?88:72}}catch(e){}return{m,bpm}}
+const prx=d=>Number.isFinite(d)?Math.max(0,Math.min(1,1-(d-150)/850)):0;
+function info(){let m='calm',bpm=40,pr=0;try{const o=window.ONLINE&&ONLINE.debug();if(state==='play'){m='tense';bpm=78;pr=prx(Math.hypot(K.x-P.x,K.y-P.y))}
+  else if(state==='online'&&o&&o.V&&o.phase==='play'){m='tense';bpm=o.V.T<60?108:o.V.T<150?88:72;const V=o.V,my=V.my,k=V.k;if(my&&k){if(my.k){let best=1e9;for(const q of V.pl)if(!q.k&&!q.dead&&!q.gone&&!q.hide)best=Math.min(best,Math.hypot(q.x-my.x,q.y-my.y));pr=prx(best)}else pr=prx(Math.hypot(k.x-P.x,k.y-P.y))}}}catch(e){}return{m,bpm:bpm+Math.round(pr*28),pr}}
 function sched(m,t,bpm){const sp=60/bpm,d=gains[m];
   if(m==='calm'){if(beat%4===0){const c=PAD[(beat>>2)%PAD.length];c.forEach((f,i)=>tone(d,f,t+i*.08,sp*4.4,'triangle',.05,sp*1.6,900))}
     if(Math.random()<.55)tone(d,PENT[Math.floor(Math.random()*PENT.length)]/2,t+Math.random()*sp*.5,2.2,'sine',.05,.01)}
@@ -1922,15 +1928,15 @@ function sched(m,t,bpm){const sp=60/bpm,d=gains[m];
     if(beat%8===4)tone(d,82.4,t,sp*4,'sawtooth',.05,sp,150);
     if(Math.random()<.12){tone(d,880,t+sp*.5,1.1,'sine',.025,.03);tone(d,622.25,t+sp*.5,1.1,'sine',.025,.03)}}
   beat++}
-setInterval(()=>{if(!AC||!master)return;master.gain.setTargetAtTime(document.hidden?0:LV[lv],AC.currentTime,.1);
-  const{m,bpm}=info();if(m!==mood){mood=m;nextT=AC.currentTime+.05;beat=0;for(const k in gains)gains[k].gain.setTargetAtTime(k===m?1:0,AC.currentTime,.7)}
+setInterval(()=>{if(!AC||!master)return;const{m,bpm,pr}=info();master.gain.setTargetAtTime(document.hidden?0:LV[lv]*(m==='tense'?.22+.78*pr:1),AC.currentTime,.35);b.style.display=m==='tense'?'none':'';if(m!==mood){mood=m;nextT=AC.currentTime+.05;beat=0;applyGains()}
+  else if(mood==='tense'&&chase&&!cs)applyGains();
   if(!LV[lv])return;if(nextT<AC.currentTime)nextT=AC.currentTime+.05;
-  while(nextT<AC.currentTime+.4){sched(mood,nextT,bpm);nextT+=60/bpm}},150);
+  while(nextT<AC.currentTime+.4){if(!(mood==='tense'&&chase))sched(mood,nextT,bpm);nextT+=60/bpm}},150);
 for(const ev of['pointerdown','keydown','touchstart'])document.addEventListener(ev,ensure,{capture:true,passive:true});
 const b=document.createElement('button');b.type='button';b.id='musbtn';b.style.cssText='position:absolute;left:160px;bottom:4px;z-index:30;background:rgba(8,9,12,.55);color:#ebe6da;border:1px solid rgba(227,166,60,.6);border-radius:14px;padding:3px 10px;font:700 12px "Trebuchet MS",sans-serif;opacity:.65;touch-action:manipulation';
 const lab=()=>{b.textContent='♪ '+NM[lv]};lab();
 for(const ev of['pointerdown','pointerup'])b.addEventListener(ev,e=>e.stopPropagation());
-b.onclick=e=>{e.stopPropagation();ensure();lv=(lv+1)%4;try{localStorage.setItem('mus',String(lv))}catch(err){}if(master)master.gain.value=LV[lv];lab();b.blur()};
+b.onclick=e=>{e.stopPropagation();ensure();lv=(lv+1)%4;try{localStorage.setItem('mus',String(lv))}catch(err){}lab();b.blur()};
 document.body.appendChild(b);
 window.MUSIC={level:()=>lv,mood:()=>mood};
 })();

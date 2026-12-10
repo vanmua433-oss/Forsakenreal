@@ -18,6 +18,13 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
+  if (url === '/chase.mp3') {
+    const f = [path.join(__dirname, 'public', 'chase.mp3'), path.join(__dirname, 'chase.mp3')].find(p => fs.existsSync(p));
+    if (f) {
+      res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Content-Length': fs.statSync(f).size, 'Cache-Control': 'public, max-age=86400' });
+      return fs.createReadStream(f).pipe(res);
+    }
+  }
   res.writeHead(404); res.end('Not found');
 });
 
